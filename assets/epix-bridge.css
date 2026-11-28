@@ -2,7 +2,7 @@
 .epx-bar{position:sticky;top:0;z-index:2147483000;flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#ffffff;color:#15171c;border-bottom:1px solid #e6e4df;font:500 14px/1 "Inter","Segoe UI",system-ui,sans-serif;box-sizing:border-box;min-width:0}
 .epx-bar *{box-sizing:border-box}
 .epx-logo{display:inline-flex;align-items:center;gap:7px;color:#15171c;text-decoration:none;font:700 18px/1 "Inter",system-ui,sans-serif;letter-spacing:.01em;flex:none}
-.epx-logo svg{display:block}
+.epx-logo svg,.epx-logo img{display:block;border-radius:6px}
 .epx-all{color:#5d636f;text-decoration:none;white-space:nowrap;padding:6px 8px;border-radius:8px}
 .epx-all:hover{background:#eeece8;color:#15171c}
 .epx-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#15171c;padding-left:10px;border-left:1px solid #e6e4df}
