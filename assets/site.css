@@ -52,7 +52,7 @@ p { margin: 0 0 1em; }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .top-in { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; height: 68px; display: flex; align-items: center; gap: 32px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 20px/1 var(--f-ui); letter-spacing: .02em; color: var(--ink); }
-.logo svg { flex: none; }
+.logo svg, .logo img { flex: none; display: block; border-radius: 5px; }
 .nav { display: flex; gap: 2px; flex: 1; }
 .nav a { padding: 8px 12px; border-radius: var(--r-sm); text-decoration: none; font-weight: 500; font-size: 16.5px; color: var(--muted); }
 .nav a:hover { color: var(--ink); }

@@ -14,12 +14,15 @@ account, with one Platinum membership. No maker gets its own link, app or QR cod
 
 | File | Use |
 |---|---|
-| `epix3d-logo.svg` / `.png` | The main logo, mark plus wordmark, on light backgrounds |
-| `epix3d-logo-light.svg` | The same on dark backgrounds (cream wordmark) |
-| `epix3d-mark.svg` / `.png` | The mark alone: app icons, favicons, stickers, profile pictures |
+| `epix3d-logo.png` | The main logo: the oak sign with the raised white cube and EPIX3D letters (site header and footer) |
+| `epix3d-mark.png` | The mark alone, the raised white cube on oak: maker bar, favicons, stickers |
+| `../img/logo.png` | Square logo on oak: app icon and the logo search engines read |
+| `epix3d-logo.svg`, `epix3d-logo-light.svg`, `epix3d-mark.svg` | The old flat cube logo (before 2026-11-27). Kept for reference, not used on the site. |
 | `epix3d-qr.svg` / `.png` | The one QR code, to https://epix3d.com (checked: it decodes at 200 to 1024 px) |
 
-The mark is an ink tile with a cube (white top, grey and accent sides). The wordmark is Segoe UI Bold turned into outlines, so the files look the same without the font. Redrawn 2026-11-08 when the site moved to a professional look (CLAUDE.md rule 19).
+The logo is a photo-real oak sign with raised matte white letters and a raised white cube (Aaron picked it on
+2026-11-27, idea 23 of 120). It is a photo, so never redraw it as flat art. Full-size originals are in Kittl:
+wide `cmwzj9qpa000200il7lklfc3k`, cube `cmwzj9q2m000100ilglo6y1gx`, square `cmwzjd7o1000600il9h8ac1aa`.
 
 ## Look (2026-11-08)
 
@@ -33,7 +36,7 @@ photoreal product photos. No blobs, cartoon shapes, emoji, pills or playful disp
 | Sunk | `#f5f4f1` / `#eeece8` | Bands, the footer, raised panels, hover |
 | Line | `#e6e4df` / `#d4d1ca` | Borders and dividers |
 | Muted | `#5d636f` | Secondary text |
-| Accent | `#6d28d9` | Small labels (kickers, step numbers) and the cube's side in the mark. Never a large fill. |
+| Accent | `#6d28d9` | Small labels (kickers, step numbers). Never a large fill. |
 | Focus | `#2f5bd3` | Focus rings |
 
 ## Type

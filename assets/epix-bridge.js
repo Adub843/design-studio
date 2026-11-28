@@ -28,7 +28,7 @@
   let cfg = {};
   let quote = null;  // the last live price: { total, grams, hours, colours, size }
 
-  const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true" width="26" height="26"><rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#15171c"/><path d="M16 7.6 23.6 11.8v8.4L16 24.4l-7.6-4.2v-8.4z" fill="#ffffff"/><path d="M16 16v8.4l7.6-4.2v-8.4z" fill="#6d28d9"/><path d="M16 16 8.4 11.8v8.4l7.6 4.2z" fill="#c4c8cf"/></svg>';
+  const LOGO = '<img src="/assets/brand/epix3d-mark.png" width="26" height="26" alt="">';
 
   /* ---------- API ---------- */
   async function api(path, opts = {}) {
