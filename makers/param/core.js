@@ -1,8 +1,8 @@
 // EPIX3D parametric maker engine: one shared editor for the makers that are built from numbers rather than
 // pictures (vase, organizer, pixel puzzle, dice, flexi animals). Each maker page loads this module with its
 // own generator (makers/<id>/gen.js). The page's inline script sets window.EPIX_MAKER, which waits for
-// window.PARAM (filled in here); the site bridge (/assets/epix-bridge.js) then adds Save, Order and the
-// Platinum gate on downloads.
+// window.PARAM (filled in here); the site bridge (/assets/epix-bridge.js) then adds Save, Download and the
+// subscription gate on downloads.
 //
 // A generator is { id, title, fileName, intro, sections:[{ title, fields:[field] }], defaults, build(p, kit) }.
 // A field is { key, label, type: "range"|"select"|"check"|"color"|"text"|"image", min, max, step, unit, options, hint, show(p) }.

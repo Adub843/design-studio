@@ -2,18 +2,12 @@
 //
 // A maker sets window.EPIX_MAKER before this file loads:
 //   { id, title(), mode(), name(), hasContent(), getState(), setState(data), thumb(),
-//     buildPrintFile() -> { blob, name, details, product?, preview? }, downloadSelector, orderNote?() }
+//     buildPrintFile() -> { blob, name, details, product?, preview? }, downloadSelector }
 // The bridge then adds the EPIX3D bar (or wires [data-epix-*] buttons already on the page) and handles:
 //   Save to my projects   POST/PUT /api/projects (signed in; otherwise it keeps the design and asks them to sign in)
 //   Opening a project     ?project=<id> loads it from /api/projects/<id>
-//   Live price            the bar shows the print price as they design (lib/print-price.mjs, Aaron's 3D Print
-//                         Calculator), worked out from the maker's own print file
-//   Place order           builds the maker's print file, POST /api/orders keeps it on epix3d.com and works the
-//                         price out again from the file, then the page posts to the Charleston3D cart with
-//                         the matching "EPIX3D Custom Print" price line (or the $0 quote line it returns)
-//   Export                Platinum members get an Export button and the maker's own download buttons (checked
-//                         with /api/exports/check); everyone else gets Place order, and the maker's download
-//                         buttons are hidden
+//   Download              subscribers get the file (checked with /api/exports/check); everyone else is asked to
+//                         subscribe, and the maker's own download buttons are hidden
 (() => {
   const M = window.EPIX_MAKER;
   if (!M) return;
@@ -26,7 +20,6 @@
   let projectId = params.get("project");
   let busy = false;
   let cfg = {};
-  let quote = null;  // the last live price: { total, grams, hours, colours, size }
 
   const LOGO = '<img src="/assets/brand/epix3d-mark.png" width="26" height="26" alt="" style="border-radius:6px">';
 
@@ -51,17 +44,14 @@
       <span data-epix-switch></span>
       <span class="epx-title" data-epix-title>${esc(title())}</span>
       <span class="epx-status" role="status" aria-live="polite"></span>
-      <span class="epx-price" data-epix-price hidden></span>
       <button type="button" class="epx-btn" data-epix-save>Save</button>
-      <a class="epx-plat" data-epix-plat href="/pricing/#platinum" hidden>Export with Platinum</a>
-      <button type="button" class="epx-btn" data-epix-export hidden><span class="epx-long">Export</span><span class="epx-short">Export</span></button>
-      <button type="button" class="epx-btn epx-primary" data-epix-order><span class="epx-long">Place order</span><span class="epx-short">Order</span></button>
+      <button type="button" class="epx-btn epx-primary" data-epix-export>Download</button>
       <button type="button" class="epx-sun" data-theme-switch aria-label="Switch to dark"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/></svg></button>
       <a class="epx-acct" data-epix-account href="/account/">Sign in</a>`;
   }
   function renderAccount() {
     for (const a of document.querySelectorAll("[data-epix-account]")) {
-      if (me) { a.href = "/projects/"; a.innerHTML = `${me.platinum ? '<span class="epx-pill">Platinum</span>' : ""}<span>My projects</span>`; a.title = me.email; }
+      if (me) { a.href = "/projects/"; a.innerHTML = `${me.platinum ? '<span class="epx-pill">Subscriber</span>' : ""}<span>My projects</span>`; a.title = me.email; }
       else { a.href = `/account/?next=${encodeURIComponent(location.pathname + location.search)}`; a.textContent = "Sign in"; a.removeAttribute("title"); }
     }
   }
@@ -102,10 +92,9 @@
     try { sessionStorage.setItem(PENDING, JSON.stringify({ action, data: await M.getState(), name: M.name(), mode: M.mode ? M.mode() : null, projectId })); } catch { /* too big for this browser: they keep the maker's own draft */ }
   }
   function askSignIn(action) {
-    const what = action === "order" ? "order a print" : "save to My projects";
     dialog({
-      title: action === "order" ? "Sign in to order" : "Sign in to save",
-      body: `<p>Make a free account to ${what}. Your design stays right here while you sign in.</p>`,
+      title: action === "download" ? "Sign in to download" : "Sign in to save",
+      body: `<p>Make a free account to keep your designs in My projects. This one stays right here while you sign in.</p>`,
       actions: [
         { label: "Not now" },
         { label: "Create an account", href: `/account/?mode=signup&next=${encodeURIComponent(nextUrl())}`, onClick: () => go("signup", action) },
@@ -118,14 +107,14 @@
     location.href = `/account/?${mode === "signup" ? "mode=signup&" : ""}next=${encodeURIComponent(nextUrl())}`;
   }
   function askPlatinum() {
+    const open = !!cfg.platinum?.available, price = esc(cfg.platinum?.price || "$10 a month");
     dialog({
-      title: "Export comes with Platinum",
-      body: `<p>Free accounts can design, save and order prints made in Charleston, SC, priced as they design.</p><p><b>Platinum</b> is ${esc(cfg.platinum?.price || "$15 a month")} and adds Export: 3MF and STL files to print anywhere. Members can still order prints from us.</p>${me ? "" : '<p class="epx-muted">Already a member? Sign in first.</p>'}`,
+      title: "Subscribe to download",
+      body: `<p>Designing is free. Downloading your files comes with the subscription, <b>${price}</b>, and covers every maker.</p>${open ? (me ? "" : '<p class="epx-muted">Already subscribed? Sign in.</p>') : '<p class="epx-muted">Subscriptions open soon. Save your design and it will be here when they do.</p>'}`,
       actions: [
         { label: "Not now" },
-        ...(me ? [] : [{ label: "Sign in", href: `/account/?next=${encodeURIComponent(nextUrl())}`, onClick: () => go("signin", "download") }]),
-        { label: "Place an order instead", onClick: () => setTimeout(order, 0) },
-        { label: "See Platinum", primary: true, href: "/pricing/#platinum" },
+        ...(open && !me ? [{ label: "Sign in", href: `/account/?next=${encodeURIComponent(nextUrl())}`, onClick: () => go("signin", "download") }] : []),
+        open ? { label: "Subscribe", primary: true, href: "/pricing/" } : { label: "Save my design", primary: true, onClick: () => setTimeout(save, 0) },
       ],
     });
   }
@@ -173,147 +162,31 @@
     }
   }
 
-  /* ---------- order a print ---------- */
-  async function order() {
-    if (busy) return;
-    if (me === undefined) await loadMe();
-    if (!me) return askSignIn("order");
-    if (M.hasContent && !M.hasContent()) { toast("Add something to your design first."); return; }
-    if (pricing() && !quote) await refreshPrice(true);
-    const priced = pricing() && quote && quote.total <= PRICE_CAP;
-    const note = (M.orderNote && M.orderNote()) || (priced
-      ? "We print it in Charleston, SC, check it over and ship it to you."
-      : "We print it in Charleston, SC. Your design goes to checkout as a free print request: we look it over and reply with a price within 1-2 business days. You pay nothing now.");
-    const lines = priced ? `<dl class="epx-quote"><div><dt>Your print</dt><dd>${money(quote.total)}</dd></div><div><dt>Filament</dt><dd>about ${Math.round(quote.grams)} g${quote.colours > 1 ? `, ${quote.colours} colours` : ""}</dd></div><div><dt>Print time</dt><dd>about ${hm(quote.hours)}</dd></div>${quote.size && quote.size[0] ? `<div><dt>Size</dt><dd>${quote.size.map((n) => Math.round(n)).join(" x ")} mm</dd></div>` : ""}</dl><p class="epx-muted">Shipping and tax are added at checkout. The price is checked again from your print file.</p>` : "";
-    dialog({
-      title: "Place order",
-      body: `<p>${esc(note)}</p>${lines}<p class="epx-muted">Checkout is on the Charleston3D store, where EPIX3D prints are sold.</p>`,
-      actions: [{ label: "Cancel" }, { label: priced ? `Checkout, ${money(quote.total)}` : "Continue to checkout", primary: true, onClick: () => setTimeout(placeOrder, 0) }],
-    });
-  }
-  async function placeOrder() {
-    busy = true; say("Building the print file…");
-    for (const b of document.querySelectorAll("[data-epix-order]")) b.disabled = true;
-    try {
-      await new Promise((r) => setTimeout(r, 30));
-      const f = await M.buildPrintFile();
-      say("Sending your design…");
-      const fd = new FormData();
-      fd.append("maker", M.id);
-      if (M.mode && M.mode()) fd.append("mode", M.mode());
-      fd.append("project", M.name());
-      if (f.details) fd.append("details", f.details);
-      if (f.product) fd.append("product", f.product);
-      if (quote) fd.append("price", String(quote.total));
-      fd.append("file", new File([f.blob], f.name, { type: f.blob.type || "application/octet-stream" }));
-      if (f.preview) fd.append("preview", new File([f.preview], "preview" + (f.preview.type === "image/jpeg" ? ".jpg" : ".png"), { type: f.preview.type || "image/png" }));
-      const src = window.EPIX_ADS?.source();
-      if (src) fd.append("source", Object.entries(src).map(([k, v]) => `${k}=${v}`).join("&").slice(0, 300));
-      const r = await api("/api/orders", { method: "POST", body: fd });
-      window.EPIX_ADS?.track("InitiateCheckout", { content_name: title(), value: r.price || 0, currency: "USD" });
-      say("Opening the cart…");
-      const form = document.createElement("form");
-      form.method = "post"; form.action = r.cart.action; form.target = "_top"; form.hidden = true;
-      form.setAttribute("data-epix-cart", "");
-      for (const [k, v] of Object.entries(r.cart.fields)) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; form.append(i); }
-      document.body.append(form);
-      form.submit();
-      setTimeout(() => { busy = false; say(""); form.remove(); for (const b of document.querySelectorAll("[data-epix-order]")) b.disabled = false; }, 15000);
-    } catch (e) {
-      console.error("order", e);
-      busy = false; say("");
-      for (const b of document.querySelectorAll("[data-epix-order]")) b.disabled = false;
-      toast(e.status === 401 ? "You were signed out. Sign in and try again." : e.message && e.status ? e.message : "The print file couldn't be built. Check the print check, then try again.");
-    }
-  }
-
-  /* ---------- live print price (Aaron's 3D Print Calculator, lib/print-price.mjs) ---------- */
-  const PRICE_CAP = 500; // the top "EPIX3D Custom Print" step; above it the order is a $0 quote
-  const pricing = () => !!cfg.printPricing && !M.noPrice;
-  // A maker whose print build changes what's on screen (the Hype chain shows its export plates) sets
-  // livePrice: false: its price is worked out when they press the price or Place order, not on every edit.
-  const live = () => pricing() && M.livePrice !== false;
-  const money = (n) => `$${Number(n).toFixed(0)}`;
-  const hm = (h) => { const m = Math.max(1, Math.round(h * 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`; };
-  let priceMod = null, priceRun = null, priceDirty = false, priceT = 0;
-  function paintPrice(state) {
-    for (const el of document.querySelectorAll("[data-epix-price]")) {
-      el.hidden = !pricing() || state === "off";
-      el.classList.toggle("epx-busy", state === "busy");
-      if (state === "busy") el.innerHTML = `<span>Print price</span><b>${quote ? money(quote.total) : "…"}</b>`;
-      else if (quote && quote.total > PRICE_CAP) el.innerHTML = "<span>Print price</span><b>Quote</b>";
-      else if (quote) el.innerHTML = `<span>Print price</span><b>${money(quote.total)}</b>`;
-      else if (!live()) el.innerHTML = "<span>Print price</span><b>See price</b>";
-      else el.innerHTML = "<span>Print price</span><b>from $18</b>";
-      const tap = !live() && state !== "busy";
-      el.classList.toggle("epx-tap", tap);
-      if (tap) { el.setAttribute("role", "button"); el.tabIndex = 0; } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); }
-      el.title = quote ? `About ${Math.round(quote.grams)} g of filament and ${hm(quote.hours)} of print time. Shipping is added at checkout.` : "Prints start at $18. Shipping is added at checkout.";
-    }
-  }
-  async function refreshPrice(now) {
-    if (!pricing()) return paintPrice("off");
-    if (M.hasContent && !M.hasContent()) { quote = null; return paintPrice("idle"); }
-    if (priceRun) { priceDirty = true; return priceRun; }
-    paintPrice("busy");
-    priceRun = (async () => {
-      try {
-        priceMod = priceMod || await import("/assets/print-price.mjs");
-        const f = await M.buildPrintFile();
-        if (/\.zip$/i.test(f.name || "")) { quote = null; return; }
-        const q = await priceMod.quoteFile(await f.blob.arrayBuffer(), f.name || "print.3mf");
-        quote = { total: q.total, grams: q.grams, hours: q.hours, colours: q.colours, size: q.size };
-      } catch (e) { console.warn("price", e?.message); quote = null; }
-    })();
-    await priceRun; priceRun = null; paintPrice("idle");
-    if (priceDirty && !now) { priceDirty = false; schedulePrice(); }
-  }
-  function schedulePrice() {
-    if (!live()) { if (quote) { quote = null; paintPrice("idle"); } return; }
-    clearTimeout(priceT); priceT = setTimeout(() => { if (!busy) refreshPrice(); }, 1400);
-  }
-  for (const ev of ["input", "change", "pointerup", "keyup", "drop"]) {
-    document.addEventListener(ev, (e) => { const t = e.target instanceof Element ? e.target : null; if (t && t.closest(".epx-bar, .epx-modal")) return; schedulePrice(); }, true);
-  }
-
-  /* ---------- Export (Platinum) and the gate on the maker's own downloads ---------- */
+  /* ---------- Download, and the gate on the maker's own download buttons ---------- */
   function hideDownloads() {
     const sel = (M.downloadSelector || "[data-download]").split(",").map((x) => x.trim()).filter(Boolean);
     const st = document.createElement("style");
     st.textContent = `${sel.map((x) => `html:not([data-epix-downloads="on"]) ${x}`).join(",")}{display:none!important}`;
     document.head.append(st);
   }
-  function paintExport() {
-    const on = canDownload;
-    for (const b of document.querySelectorAll("[data-epix-export]")) b.hidden = !on;
-    for (const a of document.querySelectorAll("[data-epix-plat]")) a.hidden = on;
-  }
   function exportNow() {
     if (!canDownload) return askPlatinum();
     const t = [...document.querySelectorAll(M.downloadSelector || "[data-download]")].find((el) => el.offsetParent !== null && !el.disabled) || document.querySelector(M.downloadSelector || "[data-download]");
-    if (t) t.click(); else toast("Use the maker's download button to export your file.");
+    if (t) t.click(); else toast("Use the maker's download button to save your file.");
   }
 
-  /* ---------- the Platinum gate on downloads ---------- */
-  let passThrough = false;
+  /* ---------- the subscription gate on downloads ---------- */
   document.addEventListener("click", (e) => {
     const t = e.target instanceof Element ? e.target.closest(M.downloadSelector || "[data-download]") : null;
-    if (!t) return;
-    if (canDownload) {
-      // The maker's own export waits for a price build that's still running, so the two never overlap.
-      clearTimeout(priceT);
-      if (priceRun && !passThrough) { e.preventDefault(); e.stopImmediatePropagation(); priceRun.then(() => { passThrough = true; try { t.click(); } finally { passThrough = false; } }); }
-      return;
-    }
+    if (!t || canDownload) return;
     e.preventDefault(); e.stopImmediatePropagation();
     askPlatinum();
   }, true);
   async function checkDownloads() {
     canDownload = false;
-    if (!me || !me.platinum) { document.documentElement.dataset.epixDownloads = "off"; paintExport(); return; }
+    if (!me || !me.platinum) { document.documentElement.dataset.epixDownloads = "off"; return; }
     try { await api("/api/exports/check", { method: "POST" }); canDownload = true; } catch { canDownload = false; }
     document.documentElement.dataset.epixDownloads = canDownload ? "on" : "off";
-    paintExport();
   }
 
   async function loadMe() {
@@ -363,19 +236,11 @@
     renderBar();
     renderSwitch();
     hideDownloads();
-    paintExport();
     if (!document.querySelector('script[src="/assets/ads.js"]')) { const ad = document.createElement("script"); ad.src = "/assets/ads.js"; ad.defer = true; document.head.append(ad); }
     setTimeout(() => window.EPIX_ADS?.track("ViewContent", { content_name: title(), content_type: "product" }), 1500);
     try { cfg = await (await fetch("/api/config", { credentials: "same-origin" })).json() || {}; } catch { cfg = {}; }
-    paintPrice("idle");
     for (const b of document.querySelectorAll("[data-epix-export]")) b.addEventListener("click", exportNow);
-    for (const el of document.querySelectorAll("[data-epix-price]")) {
-      const go = () => { if (!live() && pricing() && !priceRun) refreshPrice(true); };
-      el.addEventListener("click", go);
-      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-    }
     for (const b of document.querySelectorAll("[data-epix-save]")) b.addEventListener("click", save);
-    for (const b of document.querySelectorAll("[data-epix-order]")) b.addEventListener("click", order);
     renderAccount();
     await loadMe();
     try { await M.ready; } catch { /* the maker shows its own error */ }
@@ -387,13 +252,11 @@
         await M.setState(pending.data, { name: pending.name, mode: pending.mode });
         projectId = pending.projectId || null;
         if (pending.action === "save" && me) await save();
-        else if (pending.action === "order" && me) toast("Welcome back. Your design is here: press Place order to continue.");
       } catch (e) { console.error("restore", e); }
     }
     document.documentElement.dataset.epixReady = "1";
-    if (live()) refreshPrice();
     const t = $("[data-epix-title]"); if (t) t.textContent = title();
   }
-  window.EPIX = { save, order, exportNow, price: () => quote, refreshPrice, me: () => me, project: () => projectId, toast, refreshTitle: () => { const t = $("[data-epix-title]"); if (t) t.textContent = title(); } };
+  window.EPIX = { save, exportNow, me: () => me, project: () => projectId, toast, refreshTitle: () => { const t = $("[data-epix-title]"); if (t) t.textContent = title(); } };
   start();
 })();

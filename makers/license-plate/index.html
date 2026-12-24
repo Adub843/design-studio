@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>License Plate Frame Maker | EPIX3D</title>
-<meta name="description" content="Design a custom license plate frame or novelty plate with your own text and colours. Order a print made in Charleston, SC, or download the 3MF with Platinum.">
+<meta name="description" content="Design a custom license plate frame or novelty plate with your own text and colours. Design free; subscribe for $10 a month to download the print file.">
 <link rel="canonical" href="https://epix3d.com/makers/license-plate/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="EPIX3D"><meta property="og:title" content="License Plate Frame Maker | EPIX3D"><meta property="og:description" content="Design a custom license plate frame or novelty plate with your own text and colours. Order a print made in Charleston, SC, or download the 3MF with Platinum."><meta property="og:url" content="https://epix3d.com/makers/license-plate/"><meta property="og:image" content="https://epix3d.com/assets/img/og.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="EPIX3D"><meta property="og:title" content="License Plate Frame Maker | EPIX3D"><meta property="og:description" content="Design a custom license plate frame or novelty plate with your own text and colours. Design free; subscribe for $10 a month to download the print file."><meta property="og:url" content="https://epix3d.com/makers/license-plate/"><meta property="og:image" content="https://epix3d.com/assets/img/og.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/epix-bridge.css">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -156,11 +156,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent);
 .fine { color: var(--muted); font-size: 12px; margin: 14px 0 0; }
 .linkish { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 12.5px; }
 .print-extra { display: none; }
-.order { margin: 0 0 14px; }
-.order .btn { width: 100%; height: 44px; }
-.order-note { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin: 8px 0 0; }
-.bar-order { display: none; }
-.can-order .bar-order { display: inline-flex; }
+html[data-epix-downloads="on"] .dl-ask { display: none; }
 .can-order .bar-btn.primary[data-download] { background: transparent; color: #f7f2e8; border-color: rgba(247, 242, 232, .35); }
 .can-order .dl .btn.primary { background: var(--surface); color: var(--fg); border-color: var(--line-strong); }
 
@@ -207,7 +203,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent);
     <span class="epx-status lp-status" role="status" aria-live="polite"></span>
     <button class="btn bar-btn lp-save" type="button" data-epix-save>Save</button>
     <button class="btn bar-btn ghost" type="button" data-download="stl">STL</button>
-    <button class="btn bar-btn primary bar-order" type="button" data-order>Order<span class="lg"> a print</span></button>
+    <button class="btn bar-btn primary dl-ask" type="button" data-epix-export>Download</button>
     <button class="btn bar-btn primary" type="button" data-download="3mf"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="lg">Download </span>3MF</span></button>
     <button type="button" class="epx-sun" data-theme-switch aria-label="Switch to dark"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/></svg></button>
     <a class="lp-acct" data-epix-account href="/account/">Sign in</a>
@@ -225,7 +221,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent);
 
     <section class="tool-panel" data-panel="product">
       <h2>Product</h2>
-      <p class="lead">Pick what you're making. Both are 3D printed in Charleston, SC.</p>
+      <p class="lead">Pick what you're making.</p>
       <div class="cards" data-seg="product">
         <button type="button" class="card" data-v="frame"><svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="3" fill="currentColor" opacity=".85"/><rect x="4" y="7" width="56" height="20" rx="1.5" fill="var(--surface)"/></svg><div><strong>Plate frame</strong><span>Fits a standard 12 × 6 in US plate. Your text on the top and bottom bars.</span></div></button>
         <button type="button" class="card" data-v="plate"><svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="2" width="62" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="9" width="54" height="14" rx="1" fill="currentColor" opacity=".85"/></svg><div><strong>Novelty plate</strong><span>12 × 6 in plate with big raised text, for walls and garages. Not for road use.</span></div></button>
@@ -272,10 +268,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent);
         <ul class="checks"></ul>
         <h3 class="sub-h">Details</h3>
         <dl class="details"></dl>
-        <div class="order" hidden>
-          <button class="btn primary" type="button" data-order>Order this print</button>
-          <p class="order-note"></p>
-        </div>
+        <div class="dl dl-ask"><button class="btn primary" type="button" data-epix-export>Download</button></div>
         <div class="dl">
           <button class="btn primary" type="button" data-download="3mf">Download 3MF</button>
           <button class="btn" type="button" data-download="stl">Download STL</button>
@@ -297,10 +290,7 @@ input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent);
     <ul class="checks"></ul>
     <h2>Details</h2>
     <dl class="details"></dl>
-    <div class="order" hidden>
-      <button class="btn primary" type="button" data-order>Order this print</button>
-      <p class="order-note"></p>
-    </div>
+    <div class="dl dl-ask"><button class="btn primary" type="button" data-epix-export>Download</button></div>
     <div class="dl">
       <button class="btn primary" type="button" data-download="3mf">Download 3MF</button>
       <button class="btn" type="button" data-download="stl">Download STL</button>

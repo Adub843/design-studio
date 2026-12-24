@@ -1,6 +1,6 @@
 # EPIX3D
 
-> EPIX3D (https://epix3d.com) is a set of online makers for 3D prints. People design in the browser, see the result in 3D, then order a print made in Charleston, SC, at a price shown live as they design, or export the print files with a Platinum membership. A separate Design files plan opens a library of SVG, PNG and DTF art.
+> EPIX3D (https://epix3d.com) is a set of online makers for 3D prints. People design in the browser for free, see the result in 3D, and download the print files with a $10 a month subscription.
 
 ## Makers
 - [Light box](https://epix3d.com/makers/lightbox/): pictures, text and shapes in a framed box that glows; LED strips glue in through the back cover.
@@ -15,7 +15,7 @@
 - [Fridge magnet](https://epix3d.com/makers/lightbox/?mode=magnet): a small multi-colour plaque with a magnet glued into the back.
 - [Lantern](https://epix3d.com/makers/lightbox/?mode=lantern): a photo wrapped into a round lithophane lantern that glows over a tea light.
 - [Stamp](https://epix3d.com/makers/lightbox/?mode=stamp): raised, mirrored lettering for ink stamps, wax seals and clay.
-- [QR code sign](https://epix3d.com/makers/lightbox/?mode=qr): a scannable QR code plaque for a menu, Wi-Fi or shop.
+- [QR code sign](https://epix3d.com/makers/lightbox/?mode=qr): a scannable QR code plaque for a menu, Wi-Fi or front desk.
 - [Vase](https://epix3d.com/makers/vase/): a custom vase with a smooth profile, sides, twist or ribs; spiral or hollow.
 - [Desk organizer](https://epix3d.com/makers/organizer/): a tray with your own size and number of bins.
 - [Pixel puzzle](https://epix3d.com/makers/pixel-puzzle/): a picture turned into coloured square tiles and a tray.
@@ -26,33 +26,25 @@
 - [Hype chain](https://epix3d.com/makers/hype-chain/): a chunky pendant from a logo or text, with a printed chain.
 - [Photo to 3D](https://epix3d.com/makers/ai3d/): a photo of one object turned into a solid, printable 3D model in the browser.
 
-## Plans
-- Free: every maker, save up to 50 projects, Place order with a live print price (from $18, shipping and tax at checkout).
-- Platinum: $15 a month; adds Export (3MF and STL files) to print anywhere. Members can still order prints.
-- [Design files](https://epix3d.com/designs/): a separate $15 a month plan; SVG cut files, PNG art and DTF-ready prints, updated as new designs are added, up to 60 downloads a day.
-
-## How print prices work
-- Worked out from the print file: filament (size, height, solidity, plus a little per extra colour) and print time, with a $18 minimum, rounded up to the whole dollar. Shipping and tax are added at checkout.
-- Prints over $500 are quoted by email instead.
-
-## Ordering
-- Prints are made in Charleston, SC. Checkout runs on the Charleston3D Shopify store, where EPIX3D is sold.
+## Price
+- Free: design in every maker and save up to 50 projects.
+- Subscription: $10 a month; adds downloads (3MF and STL files) from every maker. Subscriptions open soon.
 
 ## Where
-- Based in Charleston, SC (city only; no walk-in shop). Serving Charleston, Mount Pleasant, Summerville, North Charleston, West Ashley, James Island, Goose Creek, Hanahan, Daniel Island and the rest of the Lowcountry, plus online orders.
+- Based in Charleston, SC.
 
 ## Common questions
-- Is it free? Designing and saving up to 50 projects are free. Prints are priced live in each maker, from $18. Platinum is $15 a month and adds Export (3MF and STL). Design files is a separate $15 a month.
+- Is it free? Designing and saving up to 50 projects are free. Downloading takes a subscription, $10 a month.
 - Do I need to install anything? No. Every maker runs in a web browser on a computer, tablet or phone.
-- Which files can Platinum members download? 3MF files with one part per colour (ready for Bambu Studio) and STL files for any slicer such as Orca, Prusa or Cura.
+- Which files can subscribers download? 3MF files with one part per colour (ready for Bambu Studio) and STL files for any slicer such as Orca, Prusa or Cura.
 - Is my photo uploaded by Photo to 3D? No. The model is made on your own device.
 
 ## What EPIX3D doesn't do
-- No app or software to install, and no printer needed to order a print.
-- No fixed price list for printed pieces: each design is priced from its own print file.
+- It isn't a shop: it doesn't sell or ship printed pieces.
+- No app or software to install.
 - No street address or phone line; contact is by email.
 
 ## More
-- [Pricing](https://epix3d.com/pricing/)
+- [Subscribe](https://epix3d.com/pricing/)
 - [FAQ](https://epix3d.com/faq/)
 - Contact: hello@charleston3d.com

@@ -131,6 +131,8 @@ export async function handleRequest(req, env, fetchImpl = fetch) {
   const { pathname } = new URL(req.url);
   // Short link to Aaron's main console (Creative Lab Studios on claude.ai).
   if (pathname === "/hq" || pathname === "/hq/") return new Response(null, { status: 302, headers: { ...SITE_HEADERS, location: HQ_URL, "cache-control": "no-store" } });
+  // The design files page left the site on 24 Dec 2026; its old address goes home.
+  if (pathname === "/designs" || pathname === "/designs/") return new Response(null, { status: 302, headers: { ...SITE_HEADERS, location: "/" } });
   try {
     if (pathname === "/api/images" || pathname.startsWith("/api/images/")) {
       if (!env?.IMAGES || typeof env.IMAGES.list !== "function")
