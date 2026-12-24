@@ -28,7 +28,7 @@
   let cfg = {};
   let quote = null;  // the last live price: { total, grams, hours, colours, size }
 
-  const LOGO = '<img src="/assets/brand/epix3d-mark.png" width="26" height="26" alt="">';
+  const LOGO = '<img src="/assets/brand/epix3d-mark.png" width="26" height="26" alt="" style="border-radius:6px">';
 
   /* ---------- API ---------- */
   async function api(path, opts = {}) {
@@ -56,6 +56,7 @@
       <a class="epx-plat" data-epix-plat href="/pricing/#platinum" hidden>Export with Platinum</a>
       <button type="button" class="epx-btn" data-epix-export hidden><span class="epx-long">Export</span><span class="epx-short">Export</span></button>
       <button type="button" class="epx-btn epx-primary" data-epix-order><span class="epx-long">Place order</span><span class="epx-short">Order</span></button>
+      <button type="button" class="epx-sun" data-theme-switch aria-label="Switch to dark"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/></svg></button>
       <a class="epx-acct" data-epix-account href="/account/">Sign in</a>`;
   }
   function renderAccount() {
@@ -336,7 +337,7 @@
   }
   async function openSwitch(btn, menu) {
     const list = await loadMakers();
-    menu.innerHTML = `<p class="epx-sw-h">Pick a maker</p><ul>${list.map((m) => `<li><a href="${esc(m.href)}" class="tone-${esc(m.tone)}"${isCurrent(m) ? ' aria-current="page"' : ""}><i aria-hidden="true"></i><b>${esc(m.name)}</b><small>${esc(m.blurb)}</small></a></li>`).join("")}</ul><a class="epx-sw-all" href="/makers/">See every maker with pictures</a>`;
+    menu.innerHTML = `<p class="epx-sw-h">Pick a maker</p><ul>${list.map((m) => `<li><a href="${esc(m.href)}" class="tone-${esc(m.tone)}"${isCurrent(m) ? ' aria-current="page"' : ""}><i aria-hidden="true"></i><b>${esc(m.name)}</b><small>${esc(m.blurb)}</small></a></li>`).join("")}</ul><a class="epx-sw-all" href="/">See every maker with pictures</a>`;
     menu.hidden = false; btn.setAttribute("aria-expanded", "true");
     const cur = menu.querySelector('[aria-current="page"]') || menu.querySelector("a"); if (cur) cur.focus();
   }

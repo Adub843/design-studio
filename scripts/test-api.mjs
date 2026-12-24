@@ -861,8 +861,8 @@ await test("site pages: Design files and three plans are built, linked from the 
   const read = (p) => fs.readFileSync(new URL(`../dist/${p}`, import.meta.url), "utf8");
   const d = read("designs/index.html");
   assert.match(d, /<body class="page-designs">/);
-  assert.match(d, /<a href="\/designs\/" aria-current="page">Design files<\/a>/);
-  assert.match(read("pricing/index.html"), /data-go-designs[\s\S]*data-go-platinum|data-go-platinum[\s\S]*data-go-designs/);
+  assert.match(read("pricing/index.html"), /Subscriptions aren't open yet/); assert.doesNotMatch(read("pricing/index.html"), /\$\d|data-go-/, "no price or checkout until subscriptions open");
+  assert.equal(read("index.html").match(/class="box"/g).length, 22, "one box per maker"); assert.match(read("makers/vase/index.html"), /assets\/theme\.js/);
   assert.match(read("sitemap.xml"), /<loc>https:\/\/epix3d\.com\/designs\/<\/loc>/);
   assert.match(read("llms.txt"), /Design files/);
   assert.ok(fs.existsSync(new URL("../dist/assets/print-price.mjs", import.meta.url)), "the makers can load the price module");

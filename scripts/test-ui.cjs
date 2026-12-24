@@ -108,18 +108,18 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${p} scrolls sideways by ${over}px`);
         await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
-        await until(page, () => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+        await until(page, () => [...document.images].filter((i) => i.offsetParent).every((i) => i.complete && i.naturalWidth > 0));
         await shot((p.replace(/\//g, "-").replace(/^-|-$/g, "") || "home") + "-signed-out");
       }
     });
 
     await step(`${label}: home lists every maker with its own picture; SEO tags are there`, async () => {
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
-      assert.equal(await page.locator(".makers .mk").count(), 22);
+      assert.equal(await page.locator(".boxes .box").count(), 22);
       for (const href of ["/makers/lightbox/", "/makers/lightbox/?mode=keychain", "/makers/lightbox/?mode=nametag", "/makers/lightbox/?mode=sign", "/makers/lightbox/?mode=litho", "/makers/license-plate/", "/makers/nameplate/", "/makers/hype-chain/", "/makers/ai3d/"])
-        assert.equal(await page.locator(`.makers a[href="${href}"]`).count(), 1, href);
-      for (const img of await page.locator(".makers img").all()) await img.scrollIntoViewIfNeeded(); // lazy images load as they come into view
-      await until(page, () => [...document.querySelectorAll(".makers img")].every((i) => i.complete && i.naturalWidth > 0));
+        assert.equal(await page.locator(`.boxes a[href="${href}"]`).count(), 1, href);
+      for (const img of await page.locator(".boxes img.day").all()) await img.scrollIntoViewIfNeeded(); // lazy images load as they come into view
+      await until(page, () => [...document.querySelectorAll(".boxes img.day")].every((i) => i.complete && i.naturalWidth > 0));
       assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), "https://epix3d.com/assets/img/og.jpg");
       const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
       assert.match(ld, /"OnlineStore"/); assert.match(ld, /"WebSite"/); assert.match(ld, /"priceRange":"\$\$"/); assert.doesNotMatch(ld, /streetAddress|telephone|postalCode/);
@@ -401,8 +401,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
       assert.equal(await page.locator("[data-designs-locked]").isVisible(), false);
       await until(page, () => /library|offline|connected/i.test(document.querySelector("[data-designs-status]").textContent));
       await page.goto(BASE + "/pricing/", { waitUntil: "networkidle" });
-      assert.equal(await page.locator(".plan").count(), 3);
-      assert.match(await page.locator("[data-go-designs]").innerText(), /member/);
+      assert.match(await page.locator(".sub").innerText(), /aren't open yet/);
       await shot("pricing-members");
     });
 

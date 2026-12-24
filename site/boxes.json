@@ -1,0 +1,11 @@
+[
+  {"id": "lightbox", "shots": 4},
+  {"id": "nameplate"},
+  {"id": "keychain"}, {"id": "litho"}, {"id": "coaster"},
+  {"id": "dice"}, {"id": "sign"}, {"id": "hype-chain"},
+  {"id": "pixel-puzzle"}, {"id": "lantern"}, {"id": "nametag"},
+  {"id": "flexi"}, {"id": "vase", "shots": 4},
+  {"id": "ornament"}, {"id": "license-plate"}, {"id": "organizer"},
+  {"id": "relief"}, {"id": "magnet"}, {"id": "bookmark"},
+  {"id": "stamp"}, {"id": "qr"}, {"id": "ai3d"}
+]
