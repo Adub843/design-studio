@@ -54,9 +54,10 @@ how to read and restore its design and build its print file (`window.EPIX_MAKER`
 
 - **Free:** design in every maker, save up to 50 projects.
 - **Subscription, $10 a month:** downloads (3MF, STL) in every maker. The code calls it `platinum`.
-- **Not open yet:** the Charleston3D store has no monthly billing app. To open it: install Shopify Subscriptions there,
-  make a $10 monthly plan on "EPIX3D Makers subscription" (product 15484799058107), set the product Active, put the new plan
-  id in `PLATINUM_SELLING_PLAN_ID` (`lib/shop-config.mjs`) and deploy. The Subscribe button then shows by itself.
+- **Open since 25 Dec 2026.** Shopify Subscriptions on the Charleston3D store bills it: plan 160541311163 on "EPIX3D Makers
+  subscription" (product 15484799058107, status Unlisted so it stays out of the Charleston3D shop pages).
+  `PLATINUM_SELLING_PLAN_ID` in `lib/shop-config.mjs` holds the plan id; null closes the subscription.
+- Subscribers cancel in their Charleston3D customer account, under Subscriptions.
 - The old order (`/api/orders`) and design library (`/api/designs`) APIs are still in the Worker, but no page uses them.
 
 ## Site API
