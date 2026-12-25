@@ -110,7 +110,7 @@
     const open = !!cfg.platinum?.available, price = esc(cfg.platinum?.price || "$10 a month");
     dialog({
       title: "Subscribe to download",
-      body: `<p>Designing is free. Downloading your files comes with the subscription, <b>${price}</b>, and covers every maker.</p>${open ? (me ? "" : '<p class="epx-muted">Already subscribed? Sign in.</p>') : '<p class="epx-muted">Subscriptions open soon. Save your design and it will be here when they do.</p>'}`,
+      body: `<p>Designing is free. Downloading your files comes with the subscription, <b>${price}</b>, and covers every maker.</p>${open ? (me ? "" : '<p class="epx-muted">Already subscribed? Sign in.</p>') : '<p class="epx-muted">Subscriptions are paused right now. You can still save your design.</p>'}`,
       actions: [
         { label: "Not now" },
         ...(open && !me ? [{ label: "Sign in", href: `/account/?next=${encodeURIComponent(nextUrl())}`, onClick: () => go("signin", "download") }] : []),
