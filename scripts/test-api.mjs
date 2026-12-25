@@ -295,7 +295,7 @@ await test("pages may post to the Charleston3D cart (orders, Platinum); nowhere 
   const e = env();
   for (const p of ["/makers/license-plate/", "/makers/lightbox/", "/makers/nameplate/", "/", "/pricing/"]) {
     const csp = (await call(e, p)).headers.get("content-security-policy");
-    assert.match(csp, /form-action 'self' https:\/\/charleston3d\.com https:\/\/www\.charleston3d\.com$/, p);
+    assert.match(csp, /form-action 'self' https:\/\/charleston3d\.com https:\/\/www\.charleston3d\.com https:\/\/shop\.app$/, p);
   }
   assert.match((await call(e, "/")).headers.get("content-security-policy"), /script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/connect\.facebook\.net https:\/\/analytics\.tiktok\.com;/, "site pages run no inline script: only the analytics beacon and the ad pixels (after Allow)");
   assert.equal((await call(e, "/makers/")).headers.get("x-frame-options"), "DENY", "the makers list is a normal page");
