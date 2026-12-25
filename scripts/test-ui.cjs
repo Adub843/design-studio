@@ -66,7 +66,7 @@ const ASSETS = { async fetch(req) {
   return new Response(fs.readFileSync(file), { headers: { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" } });
 } };
 
-const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", "/projects/", "/privacy/", "/terms/", "/no-such-page/"];
+const PAGES = ["/", "/makers/", "/pricing/", "/faq/", "/account/", "/projects/", "/privacy/", "/terms/", "/no-such-page/"];
 
 (async () => {
   const { handleRequest } = await import(pathToFileURL(path.join(ROOT, "worker/index.mjs")).href);
@@ -108,18 +108,18 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
         const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(over <= 0, `${p} scrolls sideways by ${over}px`);
         await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
-        await until(page, () => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+        await until(page, () => [...document.images].filter((i) => i.offsetParent).every((i) => i.complete && i.naturalWidth > 0));
         await shot((p.replace(/\//g, "-").replace(/^-|-$/g, "") || "home") + "-signed-out");
       }
     });
 
     await step(`${label}: home lists every maker with its own picture; SEO tags are there`, async () => {
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
-      assert.equal(await page.locator(".makers .mk").count(), 22);
+      assert.equal(await page.locator(".boxes .box").count(), 22);
       for (const href of ["/makers/lightbox/", "/makers/lightbox/?mode=keychain", "/makers/lightbox/?mode=nametag", "/makers/lightbox/?mode=sign", "/makers/lightbox/?mode=litho", "/makers/license-plate/", "/makers/nameplate/", "/makers/hype-chain/", "/makers/ai3d/"])
-        assert.equal(await page.locator(`.makers a[href="${href}"]`).count(), 1, href);
-      for (const img of await page.locator(".makers img").all()) await img.scrollIntoViewIfNeeded(); // lazy images load as they come into view
-      await until(page, () => [...document.querySelectorAll(".makers img")].every((i) => i.complete && i.naturalWidth > 0));
+        assert.equal(await page.locator(`.boxes a[href="${href}"]`).count(), 1, href);
+      for (const img of await page.locator(".boxes img.day").all()) await img.scrollIntoViewIfNeeded(); // lazy images load as they come into view
+      await until(page, () => [...document.querySelectorAll(".boxes img.day")].every((i) => i.complete && i.naturalWidth > 0));
       assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), "https://epix3d.com/assets/img/og.jpg");
       const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
       assert.match(ld, /"OnlineStore"/); assert.match(ld, /"WebSite"/); assert.match(ld, /"priceRange":"\$\$"/); assert.doesNotMatch(ld, /streetAddress|telephone|postalCode/);
@@ -182,7 +182,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
     let projectId;
     await step(`${label}: save a light box design to My projects`, async () => {
       await page.goto(BASE + "/makers/lightbox/", { waitUntil: "load" });
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+      await until(page, () => document.documentElement.dataset.epixReady === "1");
       assert.match(await page.locator("[data-epix-account]").innerText(), /My projects/);
       await page.evaluate(() => {
         MK.els = [
@@ -212,45 +212,41 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
       await page.locator(".proj").first().locator(".btn", { hasText: "Delete" }).click();
       await until(page, () => document.querySelectorAll(".proj").length === 1);
       await page.locator(".proj a.btn", { hasText: "Open" }).click();
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+      await until(page, () => document.documentElement.dataset.epixReady === "1");
       assert.equal(new URL(page.url()).searchParams.get("project"), projectId);
       assert.equal(await page.evaluate(() => MK.els.length), 2);
       assert.equal(await page.evaluate(() => MK.name), "Heart box");
     });
 
-    await step(`${label}: a Free member gets Place order with a live price, no Export, and the Platinum prompt on any download`, async () => {
+    await step(`${label}: a free account is asked to subscribe on any download`, async () => {
       let downloaded = false; page.once("download", () => { downloaded = true; });
-      await until(page, () => /^\$\d+$/.test(document.querySelector("[data-epix-price] b")?.textContent || ""), null, { timeout: 60000 });
       assert.equal(await page.locator("#mkExport").isVisible(), false, "the maker's own export button is hidden");
-      assert.equal(await page.locator("[data-epix-export]").isVisible(), false);
-      assert.match(await page.locator("[data-epix-order]").innerText(), /Place order|Order/);
-      if (width > 820) assert.equal(await page.locator("[data-epix-plat]").isVisible(), true, "Export with Platinum link");
-      await shot("maker-free-price", false);
+      assert.match(await page.locator("[data-epix-export]").first().innerText(), /Download/);
+      await shot("maker-free", false);
       await page.evaluate(() => document.querySelector("#mkExport").click());
       await page.waitForSelector("#epx-dialog");
-      assert.match(await page.locator("#epx-dialog h2").innerText(), /Platinum/);
+      assert.match(await page.locator("#epx-dialog h2").innerText(), /Subscribe/);
       assert.equal(await page.locator("#mkPrinterDlg").count(), 0, "the export didn't start");
       await shot("upgrade-prompt", false);
       await page.keyboard.press("Escape");
       assert.equal(await page.locator("#epx-dialog").count(), 0);
       // The license plate's download buttons are gated the same way.
       await page.goto(BASE + "/makers/license-plate/", { waitUntil: "load" });
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+      await until(page, () => document.documentElement.dataset.epixReady === "1");
       await page.evaluate(() => document.querySelector("[data-download='3mf']").click());
       await page.waitForSelector("#epx-dialog");
       await page.keyboard.press("Escape");
       assert.equal(downloaded, false);
     });
 
-    await step(`${label}: Platinum (set with the admin key) can download`, async () => {
+    await step(`${label}: a subscriber (set with the admin key) can download`, async () => {
       const r = await page.request.post(BASE + "/api/admin/platinum", { data: { email, days: 35 }, headers: { "x-console-key": KEY } });
       assert.equal(r.status(), 200);
       await page.goto(`${BASE}/makers/lightbox/?project=${projectId}`, { waitUntil: "load" });
       await until(page, () => document.documentElement.dataset.epixReady === "1" && document.documentElement.dataset.epixDownloads === "on");
-      assert.match(await page.locator("[data-epix-account]").textContent(), /Platinum/i);
+      assert.match(await page.locator("[data-epix-account]").textContent(), /Subscriber/i);
       assert.equal(await page.locator("#mkExport").isVisible(), true, "members see the maker's export button");
       assert.equal(await page.locator("[data-epix-export]").isVisible(), true, "and Export in the bar");
-      assert.equal(await page.locator("[data-epix-plat]").isVisible(), false);
       await shot("maker-platinum-export", false);
       const dl = page.waitForEvent("download", { timeout: 60000 });
       await page.click("[data-epix-export]");
@@ -262,37 +258,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
       assert.equal(await page.locator("#epx-dialog").count(), 0);
       await page.goto(BASE + "/account/", { waitUntil: "networkidle" });
       await page.waitForSelector("[data-account]:not([hidden])");
-      assert.equal(await page.locator("[data-member-title]").innerText(), "Platinum member");
-    });
-
-    await step(`${label}: Place order shows the live price, stores the 3MF and hands off to the matching Custom Print price`, async () => {
-      let post = null;
-      await page.route("https://charleston3d.com/cart/add", async (r) => { post = r.request(); await r.fulfill({ status: 200, contentType: "text/html", body: "<p>cart</p>" }); });
-      await page.goto(`${BASE}/makers/lightbox/?project=${projectId}`, { waitUntil: "load" });
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
-      await until(page, () => /^\$\d+$/.test(document.querySelector("[data-epix-price] b")?.textContent || ""), null, { timeout: 60000 });
-      const shown = Number((await page.locator("[data-epix-price] b").innerText()).replace(/\D/g, ""));
-      assert.ok(shown >= 18, `live price ${shown}`);
-      await page.click("[data-epix-order]");
-      await page.waitForSelector("#epx-dialog .epx-quote");
-      assert.match(await page.locator("#epx-dialog .epx-primary").innerText(), new RegExp(`Checkout, \\$${shown}`));
-      await shot("order-dialog", false);
-      await page.locator("#epx-dialog .epx-primary").click();
-      await page.waitForURL("https://charleston3d.com/cart/add", { timeout: 60000 });
-      const form = new URLSearchParams(post.postData());
-      assert.ok(PRINT_VARIANTS.has(form.get("id")), `a Custom Print price step, got ${form.get("id")}`);
-      assert.ok(PRINT_VARIANTS.get(form.get("id")) >= shown, "the step covers the price shown");
-      assert.ok(form.get("properties[_Price check]"), "the order says how the price was checked");
-      assert.equal(form.get("properties[Project]"), "Heart box");
-      assert.equal(form.get("properties[Item]"), "EPIX3D Light box");
-      assert.equal(form.get("properties[_EPIX3D account]"), email);
-      const link = form.get("properties[_Print file]");
-      assert.match(link, /\/files\/[A-Za-z0-9_-]{32}\/heart-box\.3mf$/);
-      const f = await page.request.get(link.replace(/^https?:\/\/[^/]+/, BASE));
-      assert.equal(f.status(), 200);
-      const bytes = await f.body();
-      assert.deepEqual([...bytes.subarray(0, 2)], [0x50, 0x4b], "the stored file is the 3MF (a zip)");
-      await page.unroute("https://charleston3d.com/cart/add");
+      assert.equal(await page.locator("[data-member-title]").innerText(), "Subscribed");
     });
 
     await step(`${label}: signed out, Save asks them to sign in and keeps the design`, async () => {
@@ -300,7 +266,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
       await page.click("[data-signout]");
       await page.waitForSelector("[data-auth]:not([hidden])");
       await page.goto(BASE + "/makers/lightbox/?mode=keychain", { waitUntil: "load" });
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+      await until(page, () => document.documentElement.dataset.epixReady === "1");
       assert.equal(await page.evaluate(() => MK.mode), "keychain", "?mode= picks the light box mode");
       await page.evaluate(() => { MK.els = [{ id: "k1", type: "text", text: "KEY", font: "Archivo Black", weight: 400, size: 0.3, align: "center", x: 0.5, y: 0.5, rot: 0, color: "#1f5fbf", spacing: 0, stroke: 0, strokeColor: "#1d1d1f" }]; MK.name = "Key tag"; mkRemount(); mkCommitNow(); });
       await page.click("[data-epix-save]");
@@ -320,7 +286,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
 
     await step(`${label}: the Name tag maker starts with a name badge and builds a 3MF`, async () => {
       await page.goto(BASE + "/makers/lightbox/?mode=nametag", { waitUntil: "load" });
-      await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+      await until(page, () => document.documentElement.dataset.epixReady === "1");
       const st = await page.evaluate(() => ({ mode: MK.mode, w: MK.width, h: MK.height, ring: MK.ring, text: MK.els[0] && MK.els[0].text, title: EPIX_MAKER.title() }));
       assert.deepEqual(st, { mode: "nametag", w: 76, h: 26, ring: false, text: "YOUR NAME", title: "Name tag maker" });
       const parts = await page.evaluate(async () => (await lbBuild({ collect: true })).map((p) => [p.name, p.blob.size]));
@@ -332,7 +298,7 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
     await step(`${label}: "All makers" on every maker lists the whole studio and moves between makers`, async () => {
       for (const m of ["/makers/lightbox/?mode=nametag", "/makers/license-plate/"]) {
         await page.goto(BASE + m, { waitUntil: "load" });
-        await until(page, () => document.documentElement.dataset.epixReady === "1" && !document.querySelector(".epx-price.epx-busy"));
+        await until(page, () => document.documentElement.dataset.epixReady === "1");
         await page.click(".epx-switch");
         await page.waitForSelector(".epx-switch-menu:not([hidden]) li a");
         assert.equal(await page.locator(".epx-switch-menu li a").count(), 22, m);
@@ -387,22 +353,9 @@ const PAGES = ["/", "/makers/", "/designs/", "/pricing/", "/faq/", "/account/", 
       }
     });
 
-    await step(`${label}: Design files: its own dark look, a locked sample for free accounts, and the library for members`, async () => {
-      await page.goto(BASE + "/designs/", { waitUntil: "networkidle" });
-      assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(15, 17, 21)");
-      assert.equal(await page.locator("[data-designs-locked]").isVisible(), true);
-      assert.equal(await page.locator("[data-designs-member]").isVisible(), false);
-      await page.locator(".dz-gate").scrollIntoViewIfNeeded();
-      await shot("designs-locked", false);
-      const r = await page.request.post(BASE + "/api/admin/platinum", { data: { email, days: 35, plan: "designs" }, headers: { "x-console-key": KEY } });
-      assert.equal(r.status(), 200);
-      await page.goto(BASE + "/designs/", { waitUntil: "networkidle" });
-      await until(page, () => !document.querySelector("[data-designs-member]").hidden);
-      assert.equal(await page.locator("[data-designs-locked]").isVisible(), false);
-      await until(page, () => /library|offline|connected/i.test(document.querySelector("[data-designs-status]").textContent));
+    await step(`${label}: the subscribe page`, async () => {
       await page.goto(BASE + "/pricing/", { waitUntil: "networkidle" });
-      assert.equal(await page.locator(".plan").count(), 3);
-      assert.match(await page.locator("[data-go-designs]").innerText(), /member/);
+      assert.match(await page.locator(".sub").innerText(), /\$10 a month/);
       await shot("pricing-members");
     });
 

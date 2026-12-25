@@ -295,7 +295,7 @@ await test("pages may post to the Charleston3D cart (orders, Platinum); nowhere 
   const e = env();
   for (const p of ["/makers/license-plate/", "/makers/lightbox/", "/makers/nameplate/", "/", "/pricing/"]) {
     const csp = (await call(e, p)).headers.get("content-security-policy");
-    assert.match(csp, /form-action 'self' https:\/\/charleston3d\.com https:\/\/www\.charleston3d\.com$/, p);
+    assert.match(csp, /form-action 'self' https:\/\/charleston3d\.com https:\/\/www\.charleston3d\.com https:\/\/shop\.app$/, p);
   }
   assert.match((await call(e, "/")).headers.get("content-security-policy"), /script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/connect\.facebook\.net https:\/\/analytics\.tiktok\.com;/, "site pages run no inline script: only the analytics beacon and the ad pixels (after Allow)");
   assert.equal((await call(e, "/makers/")).headers.get("x-frame-options"), "DENY", "the makers list is a normal page");
@@ -611,7 +611,7 @@ await test("downloads: the export check says yes only to signed-in Platinum memb
 
 await test("config: Platinum shows as not open until its Shopify ids are set", async () => {
   const cfg = await (await call(siteEnv(), "/api/config")).json();
-  assert.equal(cfg.platinum.price, "$15 a month");
+  assert.equal(cfg.platinum.price, "$10 a month");
   assert.equal(cfg.platinum.available, shop.platinumReady());
   assert.equal(cfg.accounts, true);
 });
@@ -795,7 +795,7 @@ await test("orders: a file too big to measure online keeps the page price (never
 await test("config: both plans, live pricing, and ad pixels only when set and well formed", async () => {
   const cfg = await (await call(siteEnv(), "/api/config")).json();
   assert.equal(cfg.printPricing, shop.PRINT_PRICING);
-  assert.deepEqual([cfg.designs.price, cfg.designs.available, cfg.designs.store], ["$15 a month", true, shop.STORE]);
+  assert.deepEqual([cfg.designs.price, cfg.designs.available, cfg.designs.store], ["$15 a month", shop.planReady(shop.PLANS.designs), shop.STORE]);
   assert.equal(String(cfg.designs.variant), String(shop.DESIGNS_VARIANT_ID));
   assert.deepEqual(cfg.ads, { meta: null, tiktok: null });
   const on = await (await call(siteEnv({ META_PIXEL_ID: "123456789012345", TIKTOK_PIXEL_ID: "C1ABCDEF23456789" }), "/api/config")).json();
@@ -856,16 +856,19 @@ await test("design files: members only; finished ED art only; downloads need the
   assert.equal(off.status, 503);
 });
 
-await test("site pages: Design files and three plans are built, linked from the menu and in the sitemap", async () => {
-  const fs = await import("node:fs");
-  const read = (p) => fs.readFileSync(new URL(`../dist/${p}`, import.meta.url), "utf8");
-  const d = read("designs/index.html");
-  assert.match(d, /<body class="page-designs">/);
-  assert.match(d, /<a href="\/designs\/" aria-current="page">Design files<\/a>/);
-  assert.match(read("pricing/index.html"), /data-go-designs[\s\S]*data-go-platinum|data-go-platinum[\s\S]*data-go-designs/);
-  assert.match(read("sitemap.xml"), /<loc>https:\/\/epix3d\.com\/designs\/<\/loc>/);
-  assert.match(read("llms.txt"), /Design files/);
-  assert.ok(fs.existsSync(new URL("../dist/assets/print-price.mjs", import.meta.url)), "the makers can load the price module");
+await test("site pages: one $10 subscription, no shop, no shirts", async () => {
+  const fs = await import("node:fs"), path = await import("node:path"), { fileURLToPath } = await import("node:url");
+  const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+  const read = (p) => fs.readFileSync(path.join(dist, p), "utf8");
+  assert.match(read("pricing/index.html"), /\$10 a month/);
+  assert.match(read("pricing/index.html"), /data-go-platinum hidden/, "the button only shows when checkout can sell the plan");
+  assert.equal(read("index.html").match(/class="box"/g).length, 22, "one box per maker");
+  assert.match(read("makers/vase/index.html"), /assets\/theme\.js/);
+  assert.equal(fs.existsSync(path.join(dist, "designs")), false, "the art library page is gone");
+  const files = fs.readdirSync(dist, { recursive: true }).map(String).filter((f) => /\.html$|llms\.txt$|sitemap\.xml$|epix-bridge\.js$|site\.js$/.test(f));
+  for (const f of files) assert.doesNotMatch(read(f), /\$15|Go Platinum|with Platinum|Design files|shirt|[Pp]lace order|Order a print|[Pp]rint price|data-epix-order/, f);
+  const old = await call(siteEnv(), "/designs/");
+  assert.deepEqual([old.status, old.headers.get("location")], [302, "/"]);
 });
 
 console.log(`\n${passed} API tests passed`);

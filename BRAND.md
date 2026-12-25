@@ -1,14 +1,14 @@
 # EPIX3D brand
 
 EPIX3D (epix3d.com) is one online 3D print studio: every maker lives on this one site, behind one free
-account, with one Platinum membership. No maker gets its own link, app or QR code.
+account, with one subscription. No maker gets its own link, app or QR code.
 
 ## Name and voice
 
 - Always **EPIX3D** (capitals, no space). The site is **epix3d.com**.
 - Friendly, plain and short. Say what a thing does ("Your name on a small two-colour badge"), not how
   clever it is. Made in Charleston, SC.
-- Free: design, save and order prints. Platinum ($15 a month): download 3MF and STL from every maker.
+- Free: design and save. Subscription ($10 a month): download 3MF and STL from every maker.
 
 ## Logo files (`assets/brand/`)
 
@@ -31,7 +31,7 @@ photoreal product photos. No blobs, cartoon shapes, emoji, pills or playful disp
 
 | Token | Hex | Use |
 |---|---|---|
-| Ink | `#15171c` | Text, the main buttons (Start designing, Order a print, Export), the logo tile |
+| Ink | `#15171c` | Text, the main buttons (Subscribe, Download), the logo tile |
 | White | `#ffffff` | Page, cards, fields, the maker bar |
 | Sunk | `#f5f4f1` / `#eeece8` | Bands, the footer, raised panels, hover |
 | Line | `#e6e4df` / `#d4d1ca` | Borders and dividers |
@@ -54,7 +54,7 @@ photoreal product photos. No blobs, cartoon shapes, emoji, pills or playful disp
 - `assets/epix-theme.css` maps every maker's own colour variables onto these tokens. Each maker page has
   `<html data-maker="...">` and loads it in its `<head>`.
 - `assets/epix-bridge.js` / `.css` add the same EPIX3D bar to every maker: logo, **All makers** switcher,
-  Save, Order a print, account and the Platinum gate on downloads.
+  Save, Download, account and the subscription gate on downloads.
 - A new maker goes in `makers/<id>/`, gets `data-maker`, the theme link, the `#epix-bar` slot (or a
   `[data-epix-switch]` slot in its own bar), `window.EPIX_MAKER` and the bridge script, plus a card in
   `site/makers.json`. Nothing else is needed for it to show up everywhere.

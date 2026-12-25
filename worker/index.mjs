@@ -18,7 +18,8 @@ import { platinumReady, PLATINUM_VARIANT_ID, PLATINUM_SELLING_PLAN_ID, PLATINUM_
 export const HQ_URL = "https://claude.ai/artifact/U8rNeWMPq7NfF7f88AEuPK";
 
 // The Charleston3D store: ordered prints and Platinum check out there, so pages may post to its cart.
-const CART = "https://charleston3d.com https://www.charleston3d.com";
+// shop.app is Shopify's own hop: the store's /checkout redirects through it, and a browser drops the whole post if it isn't listed.
+const CART = "https://charleston3d.com https://www.charleston3d.com https://shop.app";
 // Ad measurement (assets/ads.js): Meta and TikTok pixels, loaded only when a pixel id is set and the visitor
 // presses Allow. Their script and beacon hosts are allowed here so that choice works.
 const ADS_SCRIPT = "https://connect.facebook.net https://analytics.tiktok.com";
@@ -131,6 +132,8 @@ export async function handleRequest(req, env, fetchImpl = fetch) {
   const { pathname } = new URL(req.url);
   // Short link to Aaron's main console (Creative Lab Studios on claude.ai).
   if (pathname === "/hq" || pathname === "/hq/") return new Response(null, { status: 302, headers: { ...SITE_HEADERS, location: HQ_URL, "cache-control": "no-store" } });
+  // The design files page left the site on 24 Dec 2026; its old address goes home.
+  if (pathname === "/designs" || pathname === "/designs/") return new Response(null, { status: 302, headers: { ...SITE_HEADERS, location: "/" } });
   try {
     if (pathname === "/api/images" || pathname.startsWith("/api/images/")) {
       if (!env?.IMAGES || typeof env.IMAGES.list !== "function")

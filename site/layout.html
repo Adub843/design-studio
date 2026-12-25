@@ -11,7 +11,7 @@
 <meta name="geo.position" content="32.7765;-79.9311">
 <meta name="ICBM" content="32.7765, -79.9311">
 <link rel="canonical" href="{{url}}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f6f2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EPIX3D">
 <meta property="og:title" content="{{title}}">
@@ -31,59 +31,28 @@
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
+<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
 {{jsonld}}
 </head>
 <body class="{{bodyClass}}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="/" aria-label="EPIX3D home"><img src="/assets/brand/epix3d-logo.png" width="128" height="40" alt="EPIX3D"></a>
-    <nav class="nav" aria-label="Main">
-      <a href="/makers/"{{nav:makers}}>Makers</a>
-      <a href="/designs/"{{nav:designs}}>Design files</a>
-      <a href="/pricing/"{{nav:pricing}}>Pricing</a>
-      <a href="/faq/"{{nav:faq}}>FAQ</a>
-      <a href="/projects/"{{nav:projects}}>My projects</a>
-    </nav>
+    <a class="logo" href="/" aria-label="{{name}} home"><img src="{{mark}}" width="32" height="32" alt="">{{name}}</a>
+    <button class="switch" type="button" data-theme-switch aria-label="Switch to dark"><svg class="sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.64 5.64l1.27 1.27M17.09 17.09l1.27 1.27M5.64 18.36l1.27-1.27M17.09 6.91l1.27-1.27"/></svg><svg class="moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"/></svg></button>
     <a class="acct" href="/account/" data-acct{{nav:account}}>Sign in</a>
-    <details class="menu">
-      <summary aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-      <nav aria-label="Menu">
-        <a href="/makers/">Makers</a>
-        <a href="/designs/">Design files</a>
-        <a href="/pricing/">Pricing</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/projects/">My projects</a>
-        <a href="/account/" data-acct>Sign in</a>
-      </nav>
-    </details>
+    <a class="btn btn-primary" href="/pricing/"{{nav:pricing}}>Subscribe</a>
   </div>
 </header>
 <main id="main">
 {{body}}
 </main>
 <footer class="foot">
-  <div class="foot-in">
-    <div class="foot-brand">
-      <a class="logo" href="/"><img src="/assets/brand/epix3d-logo.png" width="128" height="40" alt="EPIX3D"></a>
-      <p>Custom 3D prints, designed in your browser and made in Charleston, SC.</p>
-    </div>
-    <nav class="foot-links" aria-label="Footer">
-      <a href="/makers/">Makers</a>
-      <a href="/designs/">Design files</a>
-      <a href="/pricing/">Pricing</a>
-      <a href="/faq/">FAQ</a>
-      <a href="/projects/">My projects</a>
-      <a href="/account/">Account</a>
-      <a href="/privacy/">Privacy</a>
-      <a href="/terms/">Terms</a>
-    </nav>
-    <p class="foot-small">Questions: <a href="mailto:hello@charleston3d.com">hello@charleston3d.com</a>. Checkout runs on the Charleston3D Shopify store.</p>
-  </div>
+  <div class="foot-in"><span>{{name}}, Charleston, SC</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:{{email}}">{{email}}</a></div>
 </footer>
 <script src="/assets/site.js" defer></script>
-<script src="/assets/ads.js" defer></script>
 </body>
 </html>

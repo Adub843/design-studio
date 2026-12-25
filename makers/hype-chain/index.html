@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en" data-maker="hype-chain"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}@media (min-width:981px){html,body{height:100%}body{display:flex;flex-direction:column}body>.app{flex:1;min-height:0;height:auto!important}}</style><link rel="stylesheet" href="/assets/epix-theme.css">
 <title>Hype Chain Maker | EPIX3D</title>
-<meta name="description" content="Turn a logo or your own text into a chunky multi-colour pendant with a printed chain. Order a print made in Charleston, SC, or download the 3MF with Platinum.">
+<meta name="description" content="Turn a logo or your own text into a chunky multi-colour pendant with a printed chain. Design free; subscribe for $10 a month to download the print file.">
 <link rel="canonical" href="https://epix3d.com/makers/hype-chain/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="EPIX3D"><meta property="og:title" content="Hype Chain Maker | EPIX3D"><meta property="og:description" content="Turn a logo or your own text into a chunky multi-colour pendant with a printed chain. Order a print made in Charleston, SC, or download the 3MF with Platinum."><meta property="og:url" content="https://epix3d.com/makers/hype-chain/"><meta property="og:image" content="https://epix3d.com/assets/img/og.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="EPIX3D"><meta property="og:title" content="Hype Chain Maker | EPIX3D"><meta property="og:description" content="Turn a logo or your own text into a chunky multi-colour pendant with a printed chain. Design free; subscribe for $10 a month to download the print file."><meta property="og:url" content="https://epix3d.com/makers/hype-chain/"><meta property="og:image" content="https://epix3d.com/assets/img/og.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/epix-bridge.css">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -1568,7 +1568,7 @@ async function doExport(){const bad=(V.issues||[]).filter(i=>i.sev==='fail');if(
   const btn=$('#exportBtn');btn.disabled=true;const t=btn.textContent;
   try{const name=(S.d.name||'hype-chain').replace(/[^\w\- ]+/g,'').trim()||'hype-chain';
     if(EXPORT_MODE==='download'){btn.textContent='Building…';const out=await build3MF();downloadExport(name,out);return}
-    if(window.claude&&typeof window.claude.use==='function'){toast('Use Order a print at the top of the page.',6000);return}
+    if(window.claude&&typeof window.claude.use==='function'){toast('Use Download at the top of the page.',6000);return}
     if(EXPORT_MODE==='email'){btn.textContent='Building…';const out=await build3MF();btn.textContent='Sending…';await emailExport(name,out);return}
     if(EXPORT_MODE==='cloud'){btn.textContent='Building…';const out=await build3MF();await sendOrder(name,out,btn);return}
     if(!window.showDirectoryPicker){toast('Saving into a folder needs Chrome or Edge on a computer. Open the app there to export.',7000);return}

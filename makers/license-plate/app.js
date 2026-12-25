@@ -353,7 +353,7 @@
     }).join("");
     for (const ul of $$(".checks")) ul.innerHTML = html;
     const off = list.some((c) => c.bad);
-    for (const b of $$("[data-download], [data-order]")) b.disabled = off;
+    for (const b of $$("[data-download]")) b.disabled = off;
     const m = model();
     const filaments = [color(S.base)];
     if (m.parts.some((p) => p.color === "accent")) filaments.push(color(S.accent));
@@ -366,7 +366,6 @@
       ["Files", "3MF for Bambu Studio, or STL"],
     ];
     for (const dl of $$(".details")) dl.innerHTML = det.map(([k, v]) => `<div><dt>${k}</dt><dd>${escHTML(v)}</dd></div>`).join("");
-    renderOrder();
   }
 
   function textFields() {
@@ -481,7 +480,7 @@
     files.push({ name: "README.txt", data: enc.encode(`Two pieces that fit a 256 mm bed. Print both, slide the dovetails together and glue with CA glue.\nFilament 1: ${cols[0].name}. Filament 2: ${cols[1].name}.\nMade with the EPIX3D License Plate Maker.\n`) });
     return { blob: G.zip(files), name: `${base}-2-pieces-${kind}.zip`, pieces: pieces.length, tris };
   }
-  const busy = (on) => { for (const b of $$("[data-download], [data-order]")) b.disabled = on; };
+  const busy = (on) => { for (const b of $$("[data-download]")) b.disabled = on; };
   const say = (t) => { for (const s of $$(".dl-status")) s.textContent = t; };
 
   async function download(kind) {
@@ -501,94 +500,7 @@
     }
   }
 
-  /* ---------- Ordering a print (lib/plate-order.mjs on the server picks the product) ---------- */
-
-  const MAX_FILE = 20 * 1024 * 1024; // Shopify's limit for a file on a cart line
-  let order = null;
-  const money = (c) => `$${(c / 100).toFixed(2)}`;
-  const orderVariant = () => {
-    const vs = order?.variants ?? [];
-    if (vs.length <= 1) return vs[0] ?? null;
-    return vs.find((v) => (S.product === "frame" ? /frame/i.test(v.title) : /plate/i.test(v.title) && !/frame/i.test(v.title))) ?? null;
-  };
-  // On epix3d.com every design can be ordered: a priced plate product when the store has one, otherwise
-  // the free request (quote) line. The site bridge (/assets/epix-bridge.js) stores the file and opens the cart.
-  const buyVariant = () => (order?.mode === "buy" ? orderVariant() : null);
-  const orderNote = () => {
-    const v = buyVariant();
-    return v ? `${money(v.price)} each, printed in Charleston, SC. Shipping and tax are added at checkout.`
-      : "Free request. We print it in Charleston, SC and reply with a price within 1-2 business days. You pay nothing now.";
-  };
-  function renderOrder() {
-    const v = buyVariant();
-    document.body.classList.add("can-order");
-    // The same words as every other maker's bar; "a print" hides on phones (.lg).
-    for (const b of $$(".bar-order")) b.innerHTML = 'Order<span class="lg"> a print</span>';
-    for (const box of $$(".order")) {
-      box.hidden = false;
-      $(".order-note", box).textContent = orderNote();
-      $("[data-order]", box).textContent = v ? "Order this print" : "Request this print";
-    }
-  }
-  async function loadOrder() {
-    try {
-      const r = await fetch("/api/plate-order", { headers: { accept: "application/json" } });
-      order = r.ok ? await r.json() : null;
-    } catch { order = null; }
-    renderOrder();
-  }
   const previewBlob = () => new Promise((res) => cv.toBlob(res, "image/png"));
-  function fileInput(name, blob, filename) {
-    const dt = new DataTransfer();
-    dt.items.add(new File([blob], filename, { type: blob.type || "application/octet-stream" }));
-    const inp = document.createElement("input");
-    inp.type = "file"; inp.name = name; inp.files = dt.files;
-    return inp;
-  }
-  async function placeOrder() {
-    if (blocked()) return;
-    if (window.EPIX) return window.EPIX.order();
-    const v = orderVariant();
-    if (!v) return;
-    busy(true);
-    say("Building the print file…");
-    await new Promise((r) => setTimeout(r, 30));
-    try {
-      const f = await printFile("3mf");
-      const png = await previewBlob();
-      if (f.blob.size > MAX_FILE || (png && png.size > MAX_FILE)) throw new Error("too big");
-      const cols = [color(S.base), color(S.accent)];
-      const m = model();
-      const fields = {
-        id: String(v.id), quantity: "1",
-        "properties[Item]": m.frame ? "License plate frame" : "Novelty license plate",
-        "properties[Text]": lines().map((k) => S[S.product][k].text.trim()).filter(Boolean).join(" / ") || "(no text)",
-        "properties[Font]": FONTS.find((x) => x.id === S.font)?.label ?? S.font,
-        "properties[Colors]": m.parts.some((p) => p.color === "accent") ? `${cols[0].name} with ${cols[1].name}` : cols[0].name,
-        "properties[Size]": `${m.w.toFixed(1)} x ${m.h.toFixed(1)} mm`,
-        "properties[Pieces]": S.bed === "one" ? "1" : "2, dovetailed",
-        "properties[_Source]": "epix3d-license-plate-maker",
-        return_to: "/cart",
-      };
-      const form = document.createElement("form");
-      form.method = "post"; form.enctype = "multipart/form-data"; form.action = `${order.store}/cart/add`; form.hidden = true;
-      form.target = "_top"; // Maker Studio shows this page in a frame; the cart opens in the whole window
-      for (const [k, val] of Object.entries(fields)) {
-        const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = val; form.append(i);
-      }
-      form.append(fileInput("properties[Print file]", f.blob, f.name));
-      if (png) form.append(fileInput("properties[Design preview]", png, `${slug()}-preview.png`));
-      document.body.append(form);
-      say("Uploading your design and opening the cart…");
-      form.submit();
-      // If the store is slow or they come back with the back button, let them try again.
-      setTimeout(() => { busy(false); renderChecks(); form.remove(); }, 20000);
-    } catch (e) {
-      console.error(e);
-      say(e.message === "too big" ? "This design is too large to send with the order. Download the 3MF instead." : "The order couldn't be started. Try again.");
-      busy(false); renderChecks();
-    }
-  }
 
   /* ---------- Start ---------- */
 
@@ -603,8 +515,6 @@
     for (const b of $$("[data-tool]")) b.addEventListener("click", () => openTool(b.dataset.tool, true));
     $("#sheet-close").addEventListener("click", () => { document.body.classList.remove("sheet-open"); setPressed(""); });
     for (const b of $$("[data-download]")) b.addEventListener("click", () => download(b.dataset.download));
-    for (const b of $$("[data-order]")) b.addEventListener("click", placeOrder);
-    loadOrder();
     $("#reset").addEventListener("click", () => { S = structuredClone(DEFAULTS); textFields(); syncControls(); changed(true); });
     textFields(); syncControls();
     openTool("product");
@@ -642,9 +552,8 @@
         `${m.w.toFixed(1)} x ${m.h.toFixed(1)} mm`, S.bed === "one" ? "1 piece" : "2 pieces, dovetailed"].join(", ");
       return { blob: f.blob, name: f.name, details, product: S.product, preview: await previewBlob() };
     },
-    orderNote,
     downloadSelector: "[data-download]",
   };
-  window.LPM = { state: () => S, order: () => order, buildPieces, checks, jointCheck, set: (patch) => { merge(S, patch); textFields(); syncControls(); changed(true); } };
+  window.LPM = { state: () => S, buildPieces, checks, jointCheck, set: (patch) => { merge(S, patch); textFields(); syncControls(); changed(true); } };
   init();
 })();

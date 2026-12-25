@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-export const SITE = "https://epix3d.com";
+// The site's name, address, logo mark and contact live in site/site.json: change them there, nowhere else.
+export const CONFIG = JSON.parse(fs.readFileSync(path.join(root, "site", "site.json"), "utf8"));
+export const SITE = "https://epix3d.com"; // rebrand() below swaps this for CONFIG.domain in everything that is served
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // Each page starts with a JSON comment: path, title, description, nav (which menu item it is), index (sitemap).
@@ -28,14 +30,13 @@ const AREAS = ["Charleston", "Mount Pleasant", "Summerville", "North Charleston"
 const ORG = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": ["OnlineStore", "LocalBusiness"], "@id": `${SITE}/#org`, name: "EPIX3D", url: `${SITE}/`, logo: `${SITE}/assets/img/logo.png`, image: `${SITE}/assets/img/og.jpg`,
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "EPIX3D", url: `${SITE}/`, logo: `${SITE}/assets/img/logo.png`, image: `${SITE}/assets/img/og.jpg`,
       slogan: "Design your own 3D prints, right in your browser.",
-      description: "Online 3D print makers: design light boxes, keychains, name tags, signs, lithophanes, license plate frames, nameplates, hype chains and photo-to-3D models, then order a print made in Charleston, SC, at a live price, or export the print files with Platinum. Design files is a separate library of SVG, PNG and DTF art.",
+      description: "Online 3D print makers: design light boxes, keychains, name tags, signs, lithophanes, license plate frames, nameplates, hype chains and photo-to-3D models, then download the files and print them at home. Free to design; downloads are $10 a month.",
       address: { "@type": "PostalAddress", addressLocality: "Charleston", addressRegion: "SC", addressCountry: "US" },
-      geo: { "@type": "GeoCoordinates", latitude: 32.7765, longitude: -79.9311 },
       areaServed: [...AREAS.map((name) => ({ "@type": "City", name: `${name}, SC` })), { "@type": "AdministrativeArea", name: "Lowcountry, South Carolina" }, { "@type": "Country", name: "United States" }],
       knowsAbout: ["3D printing", "Custom 3D printed gifts", "Lithophanes", "3D printed name tags", "3D printed keychains", "3D printed signs", "License plate frames", "Multi-colour 3D printing", "3MF files"],
-      email: "hello@charleston3d.com", priceRange: "$$", currenciesAccepted: "USD" },
+      email: "hello@charleston3d.com" },
     { "@type": "WebSite", "@id": `${SITE}/#site`, name: "EPIX3D", url: `${SITE}/`, publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-US" },
   ],
 };
@@ -49,6 +50,18 @@ export function makerCards(list = MAKERS, { heading = "h3" } = {}) {
   return list.map((m) => `<li class="mk tone-${esc(m.tone)}"><a href="${esc(m.href)}"><span class="mk-pic"><img src="${esc(m.img)}" alt="The ${esc(m.name.toLowerCase())} maker" width="600" height="400" loading="lazy" decoding="async"></span><span class="mk-body"><${heading} class="mk-name">${esc(m.name)}</${heading}><span class="mk-blurb">${esc(m.blurb)}</span><span class="mk-go">Start designing <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a></li>`).join(String.fromCharCode(10));
 }
 
+// The front page: one box per maker (site/boxes.json has the order), each with real pictures of things that
+// maker made. Every picture has a day and a night version; the theme decides which one loads.
+export function makerBoxes() {
+  const order = JSON.parse(fs.readFileSync(path.join(root, "site", "boxes.json"), "utf8")), by = new Map(MAKERS.map((m) => [m.id, m]));
+  if (order.length !== MAKERS.length || order.some((b) => !by.has(b.id))) throw new Error("site/boxes.json must list every maker in site/makers.json once");
+  return order.map(({ id, shots = 2 }, n) => {
+    const m = by.get(id), load = n < 6 ? "" : ' loading="lazy"';
+    const shot = (i) => `<span class="shot">${["day", "night"].map((t) => `<img class="${t}" src="/assets/img/made/${id}-${i}-${t}.webp" width="560" height="560" alt=""${t === "night" ? ' loading="lazy"' : load} decoding="async">`).join("")}</span>`;
+    return `<li${shots > 2 ? ' class="wide"' : ""}><a class="box" href="${esc(m.href)}"><span class="shots">${Array.from({ length: shots }, (_, i) => shot(i + 1)).join("")}</span><h2 class="name">${esc(m.name)}<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5"/></svg></h2></a></li>`;
+  }).join("\n");
+}
+
 // A compact list of every maker (the pricing page: "every plan includes every maker").
 export function makerChips(list = MAKERS) {
   return `<ul class="mk-chips">${list.map((m) => `<li><a class="tone-${esc(m.tone)}" href="${esc(m.href)}"><i aria-hidden="true"></i>${esc(m.name)}</a></li>`).join("")}</ul>`;
@@ -59,7 +72,7 @@ export function makerChips(list = MAKERS) {
 // (WebApplication + BreadcrumbList). The Light box engine also runs the Keychain, Name tag, Sign and
 // Lithophane makers (?mode=...): each mode gets its own copy with its own title, description and canonical
 // in makers/lightbox/m/<mode>/, and the Worker serves that copy for /makers/lightbox/?mode=<mode>.
-const ORDER_LINE = "Order a print from Charleston, SC, or export it with Platinum.";
+const ORDER_LINE = "Design free; subscribe for $10 a month to download the print file.";
 export const MAKER_SEO = {
   "lightbox": { name: "Light box", title: "Light Box Maker: Custom 3D Printed Light Boxes | EPIX3D", h1: "Light box maker", desc: `Design a glowing 3D printed light box with your own pictures, text and shapes. ${ORDER_LINE}` },
   "keychain": { dir: "lightbox", mode: "keychain", name: "Keychain", title: "Custom Keychain Maker: 3D Printed Keychains | EPIX3D", h1: "Keychain maker", desc: `Turn a picture or a name into a multi-colour 3D printed keychain in your browser. ${ORDER_LINE}` },
@@ -99,8 +112,8 @@ export function makerSeo(html, id) {
   const app = { "@context": "https://schema.org", "@type": "WebApplication", "@id": `${url}#app`, name: `${m.name} maker`, url, description: m.desc,
     applicationCategory: "DesignApplication", operatingSystem: "Any (runs in a web browser)", browserRequirements: "Requires a browser with WebGL",
     isAccessibleForFree: true, inLanguage: "en-US", image: `${SITE}/assets/img/og.jpg`, provider: { "@id": `${SITE}/#org` }, publisher: { "@id": `${SITE}/#org` },
-    offers: [{ "@type": "Offer", name: "Free: design, save and order prints (from $18 a print)", price: "0", priceCurrency: "USD" },
-      { "@type": "Offer", name: "EPIX3D Platinum: Export 3MF and STL", price: "15.00", priceCurrency: "USD", url: `${SITE}/pricing/#platinum` }] };
+    offers: [{ "@type": "Offer", name: "Free: design and save", price: "0", priceCurrency: "USD" },
+      { "@type": "Offer", name: "Subscription: download 3MF and STL files", price: "10.00", priceCurrency: "USD", url: `${SITE}/pricing/` }] };
   const head = [
     '<meta name="robots" content="index, follow, max-image-preview:large">',
     '<meta name="geo.region" content="US-SC"><meta name="geo.placename" content="Charleston"><meta name="geo.position" content="32.7765;-79.9311"><meta name="ICBM" content="32.7765, -79.9311">',
@@ -110,6 +123,7 @@ export function makerSeo(html, id) {
     ldScript({ "@context": "https://schema.org", "@graph": [ORG["@graph"][0]] }), ldScript(app),
     ldScript(crumbs([["Home", "/"], ["Makers", "/makers/"], [m.name, makerUrl(id)]])),
   ].join("\n");
+  if (!html.includes("/assets/theme.js")) html = html.replace("<head>", '<head><script src="/assets/theme.js"></script>');
   if (html.split("</head>").length !== 2) throw new Error(`maker SEO: ${id} needs exactly one </head>`);
   html = html.replace("</head>", `${head}\n</head>`);
   if (!/<h1[\s>]/.test(html)) html = html.replace(/<body([^>]*)>/, `<body$1><h1 style="${SR}">${esc(m.h1 || `${m.name} maker`)}</h1>`);
@@ -130,10 +144,11 @@ export function renderPage(layout, page) {
     .replaceAll("{{description}}", esc(page.description))
     .replaceAll("{{url}}", esc(url))
     .replaceAll("{{robots}}", page.index === false ? "noindex" : "index, follow, max-image-preview:large")
+    .replaceAll("{{name}}", esc(CONFIG.name)).replaceAll("{{mark}}", esc(CONFIG.mark)).replaceAll("{{email}}", esc(CONFIG.email))
     .replaceAll("{{bodyClass}}", esc(page.bodyClass ?? ""))
     .replace("{{jsonld}}", () => ld)
     .replace(/\{\{nav:([a-z]+)\}\}/g, (_, k) => nav(k))
-    .replace("{{body}}", () => page.body.replace("{{makers}}", () => makerCards()).replace("{{makerChips}}", () => makerChips()));
+    .replace("{{body}}", () => page.body.replace("{{boxes}}", () => makerBoxes()).replace("{{makers}}", () => makerCards()).replace("{{makerChips}}", () => makerChips()));
 }
 
 // Search engines and AI assistants are welcome (search, answers and training), each named so a later
@@ -144,6 +159,19 @@ const PRIVATE = ["/api/", "/files/", "/account/", "/projects/", "/makers/lightbo
 export function robotsTxt() {
   const group = (ua) => `User-agent: ${ua}\nAllow: /\n${PRIVATE.map((p) => `Disallow: ${p}`).join("\n")}\n`;
   return `# EPIX3D (${SITE}): design your own 3D prints online. Search engines and AI assistants are welcome.\n# A summary for AI assistants: ${SITE}/llms.txt\n\n${["*", ...CRAWLERS].map(group).join("\n")}\nSitemap: ${SITE}/sitemap.xml\n`;
+}
+
+// One name and address everywhere, makers included: with a new name in site/site.json, every served text file gets it.
+export function rebrand(text, { name, domain } = CONFIG) {
+  return text.replaceAll("epix3d.com", domain).replaceAll("EPIX3D", name);
+}
+function rebrandAll(dir = dist) {
+  if (CONFIG.name === "EPIX3D" && CONFIG.domain === "epix3d.com") return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== "vendor") rebrandAll(f); }
+    else if (/\.(html|js|mjs|css|json|txt|xml)$/.test(e.name)) { const s = fs.readFileSync(f, "utf8"), t = rebrand(s); if (t !== s) fs.writeFileSync(f, t); }
+  }
 }
 
 function build() {
@@ -173,6 +201,7 @@ function build() {
   fs.copyFileSync(path.join(root, "lib", "print-price.mjs"), path.join(dist, "assets", "print-price.mjs"));
   // The maker list for the "All makers" switcher on every maker (assets/epix-bridge.js).
   fs.writeFileSync(path.join(dist, "assets", "makers.json"), JSON.stringify(MAKERS.map(({ id, name, href, tone, blurb }) => ({ id, name, href, tone, blurb }))));
+  rebrandAll();
   console.log(`Built dist/: ${pages.length} pages, assets/, makers/, sitemap.xml (${listed.length} URLs), robots.txt, llms.txt`);
 }
 

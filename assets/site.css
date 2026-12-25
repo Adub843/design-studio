@@ -59,8 +59,8 @@ p { margin: 0 0 1em; }
 .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .acct { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r-sm); text-decoration: none; font-weight: 600; font-size: 16.5px; white-space: nowrap; }
 .acct:hover { border-color: var(--ink); }
-.acct[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.pill { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1.6; text-transform: uppercase; }
+.acct[aria-current="page"] { background: var(--accent); border-color: var(--ink); color: var(--on-accent, #fff); }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: var(--on-accent, #fff); font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1.6; text-transform: uppercase; }
 .menu { display: none; position: relative; }
 .menu summary { list-style: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--r-sm); border: 1px solid var(--line-2); cursor: pointer; }
 .menu summary::-webkit-details-marker { display: none; }
@@ -168,7 +168,7 @@ p { margin: 0 0 1em; }
 .acct-grid .card h2 { font-size: 1.3rem; }
 .status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--sunk); margin: 6px 0 18px; font-weight: 500; }
 .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); flex: none; }
-.status.on { background: var(--ink); color: #fff; }
+.status.on { background: var(--accent); color: var(--on-accent, #fff); }
 .status.on .dot { background: #4ade80; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 18px; font-size: 16.5px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 500; word-break: break-word; }
@@ -196,7 +196,7 @@ p { margin: 0 0 1em; }
 /* ---------- prose ---------- */
 .prose { max-width: 720px; margin: 0 auto 88px; }
 .prose h2 { font-size: 1.3rem; margin-top: 1.8em; }
-.prose p, .prose li { color: #3b3f48; }
+.prose p, .prose li { color: var(--ink-2); }
 .prose ul { padding-left: 1.2em; }
 .prose li { margin-bottom: .4em; }
 
@@ -229,7 +229,7 @@ p { margin: 0 0 1em; }
 
 /* Every maker as a row of chips (pricing page) */
 .mk-chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; }
-.mk-chips a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-sm); background: #fff; border: 1px solid var(--line-2); color: var(--ink); font-weight: 500; font-size: 16px; text-decoration: none; }
+.mk-chips a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-sm); background: var(--paper); border: 1px solid var(--line-2); color: var(--ink); font-weight: 500; font-size: 16px; text-decoration: none; }
 .mk-chips a:hover { border-color: var(--ink); }
 .mk-chips i { display: none; }
 

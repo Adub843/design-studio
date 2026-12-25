@@ -1,8 +1,8 @@
 # EPIX3D (epix3d.com)
 
 A standalone site where anyone can use our 3D makers: design in the browser, save projects to a free
-account, order a print made in Charleston, SC, or pay for Platinum ($15 a month) to download the
-3MF/STL files and print at home. Orders and Platinum check out on the Charleston3D Shopify store.
+account, and subscribe ($10 a month, paid through Charleston3D's Shopify checkout) to download the
+3MF/STL files and print at home. The site sells nothing else (Aaron, 24 Dec 2026).
 The makers live only here and in the Creative Lab engine.
 
 One Cloudflare Worker (`design-studio`, `worker/index.mjs`) serves the site, its API and, unchanged,
@@ -50,19 +50,15 @@ maker's own download buttons; Platinum members get them plus Export in the bar. 
 how to read and restore its design and build its print file (`window.EPIX_MAKER`); `livePrice: false`
 (the Hype chain) prices on a tap instead of on every edit.
 
-### Plans (Aaron, 15 Nov 2026)
+### The plan (Aaron, 24 Dec 2026)
 
-- **Free:** every maker; Place order with a live price from Aaron's 3D Print Calculator (`lib/print-price.mjs`,
-  served to the makers as `/assets/print-price.mjs`): filament and print time measured from the print
-  file, $18 minimum, rounded up to the dollar, shipping and tax at checkout. The Worker measures the file
-  again (files up to 400,000 characters of model XML, the free plan's CPU budget); bigger files keep the
-  page's figure and the order says "check before printing". The cart gets the nearest "EPIX3D Custom
-  Print" price step (`lib/print-variants.json`, $18 to $500); above $500 it falls back to the $0 quote.
-- **Platinum, $15 a month:** Export. **Design files, $15 a month (separate):** the E: drive art library
-  (`lib/designs.mjs`, through the PC tunnel), 60 downloads a day. Both check out on the Charleston3D store.
-- **Ads:** `assets/ads.js` loads the Meta and TikTok pixels only when `META_PIXEL_ID` / `TIKTOK_PIXEL_ID`
-  are set in `wrangler.toml` and the visitor presses Allow. utm tags (ads, Holo posts) go on the order as
-  `_Campaign`.
+- **Free:** design in every maker, save up to 50 projects.
+- **Subscription, $10 a month:** downloads (3MF, STL) in every maker. The code calls it `platinum`.
+- **Open since 25 Dec 2026.** Shopify Subscriptions on the Charleston3D store bills it: plan 160541311163 on "EPIX3D Makers
+  subscription" (product 15484799058107, status Unlisted so it stays out of the Charleston3D shop pages).
+  `PLATINUM_SELLING_PLAN_ID` in `lib/shop-config.mjs` holds the plan id; null closes the subscription.
+- Subscribers cancel in their Charleston3D customer account, under Subscriptions.
+- The old order (`/api/orders`) and design library (`/api/designs`) APIs are still in the Worker, but no page uses them.
 
 ## Site API
 
