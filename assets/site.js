@@ -187,7 +187,7 @@
     const free = $("[data-free-cta]");
     if (free && me) { free.textContent = "Open the makers"; free.href = "/makers/"; }
     await Promise.all([
-      paintPlan({ key: "platinum", btnSel: "[data-go-platinum]", noteSel: "[data-platinum-note]", active: me?.platinum, until: me?.platinumUntil, onText: "You're subscribed", next: "/pricing/", soon: "Subscriptions open soon. Every maker is free to design with today." }),
+      paintPlan({ key: "platinum", btnSel: "[data-go-platinum]", noteSel: "[data-platinum-note]", active: me?.platinum, until: me?.platinumUntil, onText: "You're subscribed", next: "/pricing/", soon: "Subscriptions are paused right now. Every maker is free to design with today." }),
     ]);
   }
 

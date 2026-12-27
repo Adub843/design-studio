@@ -28,7 +28,7 @@
 
 ## Price
 - Free: design in every maker and save up to 50 projects.
-- Subscription: $10 a month; adds downloads (3MF and STL files) from every maker. Subscriptions open soon.
+- Subscription: $10 a month; adds downloads (3MF and STL files) from every maker. Subscriptions are paused right now.
 
 ## Where
 - Based in Charleston, SC.
